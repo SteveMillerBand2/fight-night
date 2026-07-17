@@ -1,0 +1,14 @@
+{
+  "name": "Fight Night Attendance",
+  "short_name": "Fight Night",
+  "description": "Muster roll for weekly rapier practice",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ece0bf",
+  "theme_color": "#2b1a10",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

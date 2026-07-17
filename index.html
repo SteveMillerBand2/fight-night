@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Fight Night Attendance</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fight Night">
+<meta name="theme-color" content="#2b1a10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{
+  --ink:#2c1e12;
+  --ink-soft:#5a4632;
+  --parchment:#ece0bf;
+  --card:#f6ecd2;
+  --card-edge:#8b5e34;
+  --wine:#7b1e1e;
+  --wine-dark:#5c1414;
+  --gold:#a67c00;
+  --gold-bright:#d4af37;
+  --wood:#2b1a10;
+  --wood-light:#4a2f1c;
+  --youth:#d7e4cf;
+  --youth-edge:#5d7a4e;
+  --seal:#a01c1c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'IM Fell English',Georgia,serif;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(139,94,52,.14), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(139,94,52,.18), transparent 50%),
+    radial-gradient(ellipse at 60% 40%, rgba(255,250,230,.35), transparent 60%),
+    var(--parchment);
+  min-height:100%;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,.blackletter{font-family:'Pirata One','IM Fell English',Georgia,serif;font-weight:400;letter-spacing:.5px}
+header.app{
+  background:linear-gradient(180deg,var(--wood),var(--wood-light));
+  color:var(--gold-bright);
+  text-align:center;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 8px;
+  border-bottom:3px double var(--gold);
+  position:sticky;top:0;z-index:20;
+  box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+header.app h1{font-size:26px;line-height:1.1}
+header.app .asdate{font-size:13px;color:#e8d9a8;font-style:italic}
+.view{display:none;padding:14px 12px 20px;max-width:640px;margin:0 auto}
+.view.active{display:block}
+.scroll-title{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.scroll-title h2{font-size:22px;color:var(--wine-dark)}
+.scroll-title .rule{flex:1;height:2px;background:linear-gradient(90deg,var(--card-edge),transparent)}
+.datebar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.datebar button{width:44px;height:40px;font-size:20px}
+.datebar input[type=date]{
+  flex:1;height:40px;text-align:center;font-family:inherit;font-size:16px;
+  background:var(--card);border:2px solid var(--card-edge);border-radius:8px;color:var(--ink);
+}
+.tally{
+  background:var(--card);border:2px solid var(--card-edge);border-radius:10px;
+  padding:8px 10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;
+  font-size:15px;box-shadow:2px 2px 0 rgba(90,70,50,.25);
+}
+.tally b{color:var(--wine-dark)}
+.card{
+  position:relative;
+  background:var(--card);
+  border:2px solid var(--card-edge);
+  border-radius:10px;
+  padding:12px 60px 12px 14px;
+  margin-bottom:9px;
+  box-shadow:2px 2px 0 rgba(90,70,50,.25);
+  cursor:pointer;
+  transition:transform .08s;
+  overflow:hidden;
+}
+.card:active{transform:scale(.985)}
+.card.youth{background:var(--youth);border-color:var(--youth-edge)}
+.card.present{border-color:var(--seal)}
+.card .name{font-size:19px;line-height:1.15}
+.card .sub{font-size:13px;color:var(--ink-soft);font-style:italic}
+.badges{display:inline-flex;gap:5px;margin-left:6px;vertical-align:2px}
+.badge{
+  font-family:Georgia,serif;font-size:10px;font-weight:bold;letter-spacing:.5px;
+  padding:1.5px 6px;border-radius:8px;border:1px solid;
+}
+.badge.youth{background:#eef5e9;border-color:var(--youth-edge);color:#3c5230}
+.badge.mod{background:#fff;border-color:#999;color:#333}
+.badge.auth{background:#f8e3e3;border-color:var(--wine);color:var(--wine-dark)}
+.seal{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-8deg) scale(0);
+  width:44px;height:44px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #c94040, var(--seal) 55%, #7e1010 90%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.15), inset 2px 3px 6px rgba(0,0,0,.35), 1px 2px 3px rgba(0,0,0,.4);
+  color:#f3d9d9;display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.card.present .seal{animation:stamp .28s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{
+  0%{transform:translateY(-50%) rotate(20deg) scale(2.2);opacity:0}
+  60%{opacity:1}
+  100%{transform:translateY(-50%) rotate(-8deg) scale(1);opacity:1}
+}
+.answered{font-size:12px;color:var(--seal);font-style:italic}
+button{
+  font-family:'IM Fell English',Georgia,serif;font-size:16px;color:var(--ink);
+  background:linear-gradient(180deg,#f8efd8,#e8d9b0);
+  border:2px solid var(--card-edge);border-radius:9px;padding:9px 14px;cursor:pointer;
+  box-shadow:2px 2px 0 rgba(90,70,50,.3);
+}
+button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(90,70,50,.3)}
+button.primary{
+  background:linear-gradient(180deg,#933030,var(--wine));color:#f5e6c8;border-color:var(--wine-dark);
+  font-family:'Pirata One',serif;font-size:18px;letter-spacing:.5px;
+}
+button.wide{display:block;width:100%;margin:10px 0}
+button.ghost{background:transparent;box-shadow:none;border-style:dashed}
+.guestrow{display:flex;align-items:center;gap:8px;background:#efe6cc;border:2px dashed var(--card-edge);
+  border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.guestrow .gname{flex:1;font-size:17px}
+.guestrow .x{width:34px;height:34px;font-size:15px;padding:0}
+.section-label{font-family:'Pirata One',serif;font-size:17px;color:var(--wine-dark);margin:16px 0 8px}
+input[type=text],input[type=date],textarea,select{
+  width:100%;font-family:'IM Fell English',Georgia,serif;font-size:16px;color:var(--ink);
+  background:#fbf4e2;border:2px solid var(--card-edge);border-radius:8px;padding:9px 10px;
+}
+textarea{min-height:84px;resize:vertical}
+label.fld{display:block;margin-bottom:10px;font-size:14px;color:var(--ink-soft)}
+label.fld span{display:block;margin-bottom:3px;font-style:italic}
+.overlay{
+  display:none;position:fixed;inset:0;z-index:50;background:rgba(30,18,8,.55);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.overlay.open{display:block}
+.sheet{
+  background:var(--parchment);max-width:640px;margin:24px auto;border:3px solid var(--card-edge);
+  border-radius:12px;padding:16px 14px 20px;box-shadow:0 8px 30px rgba(0,0,0,.5);
+  min-height:60vh;
+}
+.sheet h2{color:var(--wine-dark);font-size:24px;margin-bottom:2px}
+.sheet .close{float:right;margin-top:-4px}
+.deed{
+  display:flex;align-items:center;gap:10px;background:var(--card);
+  border:2px solid var(--card-edge);border-radius:9px;padding:9px 11px;margin-bottom:7px;cursor:pointer;
+}
+.deed.done{background:#efe4c2;border-color:var(--gold)}
+.deed .box{
+  width:26px;height:26px;flex:none;border:2px solid var(--card-edge);border-radius:6px;background:#fbf4e2;
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--wine-dark);
+}
+.deed.done .box{background:var(--gold-bright);border-color:var(--gold);color:var(--wine-dark)}
+.deed .dl{flex:1;font-size:16px}
+.deed .dd{font-size:12px;color:var(--ink-soft);font-style:italic}
+.deed input[type=date]{width:auto;padding:3px 4px;font-size:12px}
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;background:linear-gradient(180deg,var(--wood-light),var(--wood));
+  border-top:3px double var(--gold);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav.tabs button{
+  flex:1;background:none;border:none;box-shadow:none;border-radius:0;color:#c9b071;
+  padding:9px 2px 7px;font-size:12px;font-family:Georgia,serif;position:relative;
+}
+nav.tabs button .ico{display:block;font-size:21px;line-height:1.2}
+nav.tabs button.on{color:var(--gold-bright)}
+nav.tabs button .dot{
+  position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;
+  background:#d43a3a;border:1px solid #fff;display:none;
+}
+nav.tabs button .dot.show{display:block}
+#toast{
+  position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--wood);color:#f0e2bd;border:2px solid var(--gold);border-radius:10px;
+  padding:9px 16px;font-size:15px;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s;
+  max-width:88%;text-align:center;
+}
+#toast.show{opacity:1}
+.empty{
+  text-align:center;color:var(--ink-soft);font-style:italic;padding:26px 10px;font-size:16px;
+}
+.chron{display:flex;justify-content:space-between;align-items:center}
+.chron .cnt{font-size:13px;color:var(--ink-soft);text-align:right;font-style:italic}
+.syncstate{
+  text-align:center;font-style:italic;font-size:14px;color:var(--ink-soft);margin:6px 0 12px;
+}
+.syncstate.dirty{color:var(--wine-dark)}
+hr.flourish{border:none;text-align:center;margin:18px 0 12px}
+hr.flourish:after{content:"⚜ ❦ ⚜";color:var(--card-edge);font-size:14px}
+.small{font-size:13px;color:var(--ink-soft);font-style:italic}
+#searchRoster{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <h1>⚔ Fight Night ⚔</h1>
+  <div class="asdate" id="asDate"></div>
+</header>
+
+<!-- ===================== MUSTER ===================== -->
+<section class="view active" id="view-muster">
+  <div class="scroll-title"><h2>The Muster Roll</h2><div class="rule"></div></div>
+  <div class="datebar">
+    <button id="datePrev" aria-label="Previous day">‹</button>
+    <input type="date" id="musterDate">
+    <button id="dateNext" aria-label="Next day">›</button>
+  </div>
+  <div class="tally" id="tally"></div>
+  <div id="musterList"></div>
+  <div class="section-label">Travelers &amp; Guests</div>
+  <div id="guestList"></div>
+  <button class="wide" id="btnGuest">🧭 A Traveler Arrives…</button>
+  <button class="wide ghost" id="btnRecruitFromMuster">✒ Enroll a Recruit</button>
+</section>
+
+<!-- ===================== ROSTER ===================== -->
+<section class="view" id="view-roster">
+  <div class="scroll-title"><h2>The Company</h2><div class="rule"></div></div>
+  <input type="text" id="searchRoster" placeholder="Seek a name…">
+  <div id="rosterList"></div>
+  <button class="wide primary" id="btnRecruit">✒ Enroll a Recruit</button>
+  <div class="small" style="text-align:center" id="rosterFoot"></div>
+</section>
+
+<!-- ===================== CHRONICLE ===================== -->
+<section class="view" id="view-chronicle">
+  <div class="scroll-title"><h2>The Chronicle</h2><div class="rule"></div></div>
+  <div class="small" style="margin-bottom:10px">Past musters. Tap one to review or amend it.</div>
+  <div id="chronList"></div>
+</section>
+
+<!-- ===================== SCRIPTORIUM ===================== -->
+<section class="view" id="view-scriptorium">
+  <div class="scroll-title"><h2>The Scriptorium</h2><div class="rule"></div></div>
+  <div class="syncstate" id="syncState"></div>
+  <button class="wide primary" id="btnSync">📜 Dispatch the Courier</button>
+  <div class="small" style="text-align:center;margin-bottom:14px">Sends all records to the Great Ledger (your Google Sheet). Needs signal.</div>
+  <hr class="flourish">
+  <label class="fld"><span>Courier's Route (Apps Script Web App URL)</span>
+    <input type="text" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off">
+  </label>
+  <hr class="flourish">
+  <div class="section-label">Safeguards</div>
+  <button class="wide" id="btnRestore">📥 Recall Records from the Ledger</button>
+  <button class="wide" id="btnExport">🗝 Export Backup Scroll (file)</button>
+  <button class="wide" id="btnImport">📖 Import Backup Scroll</button>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+  <div class="small" style="margin-top:14px" id="lastSyncLine"></div>
+</section>
+
+<!-- ===================== FIGHTER SHEET (profile / add) ===================== -->
+<div class="overlay" id="fighterOverlay">
+  <div class="sheet">
+    <button class="close" id="fClose">✕ Close</button>
+    <h2 id="fTitle">Enroll a Recruit</h2>
+    <div class="small" id="fSubtitle" style="margin-bottom:12px"></div>
+    <label class="fld"><span>Society Name (as known in the lists) — required</span>
+      <input type="text" id="fSca" autocapitalize="words"></label>
+    <label class="fld"><span>Modern Name</span>
+      <input type="text" id="fModern" autocapitalize="words"></label>
+    <label class="fld"><span>Date of Birth — required for youth (under 18); optional for adults.
+      The roll marks youth automatically and grants adulthood on their 18th birthday.</span>
+      <input type="date" id="fBirth"></label>
+    <div class="small" id="fAgeLine" style="margin-bottom:10px"></div>
+    <div class="section-label">The Scroll of Deeds</div>
+    <div id="fDeeds"></div>
+    <div class="section-label">Notes of the Marshal</div>
+    <textarea id="fNotes" placeholder="Quirks, kit, injuries, left-handed, owes the tavern two silver…"></textarea>
+    <button class="wide primary" id="fSave">💾 Inscribe in the Rolls</button>
+    <button class="wide ghost" id="fRetire" style="display:none">🕯 Retire from the Lists</button>
+    <div class="small" style="text-align:center" id="fRetireHint"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<nav class="tabs">
+  <button data-view="muster" class="on"><span class="ico">🖋</span>Muster</button>
+  <button data-view="roster"><span class="ico">🛡</span>Company</button>
+  <button data-view="chronicle"><span class="ico">📖</span>Chronicle</button>
+  <button data-view="scriptorium"><span class="ico">📜</span>Scriptorium<span class="dot" id="dirtyDot"></span></button>
+</nav>
+
+<script>
+"use strict";
+/* ============ Fight Night Attendance ============ */
+
+var TRAINING = [
+  {k:"intro",   label:"Introduction Class"},
+  {k:"armor",   label:"Armor Class"},
+  {k:"buckler", label:"Buckler"},
+  {k:"cape",    label:"Cape"},
+  {k:"dagger",  label:"Dagger"},
+  {k:"case",    label:"Case"},
+  {k:"ready",   label:"Ready for Authorization"},
+  {k:"auth",    label:"Authorized"},
+  {k:"mod",     label:"MOD"}
+];
+
+var STORE_KEY = "fightNightData_v1";
+var state = loadState();
+var musterDate = todayISO();
+var editingId = null;   // fighter being edited, null = new recruit
+
+/* ---------- persistence ---------- */
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.fighters) return s; }
+  }catch(e){}
+  return { version:1, fighters:[], sessions:{}, syncUrl:"", dirty:false, lastSync:null };
+}
+function save(markDirty){
+  if(markDirty) state.dirty = true;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ toast("⚠ Could not save — storage full?"); }
+  updateSyncBits();
+}
+
+/* ---------- date helpers ---------- */
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function pad(n){ return (n<10?"0":"")+n; }
+function shiftDate(iso, days){
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  d.setDate(d.getDate()+days);
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function prettyDate(iso){
+  var p = iso.split("-");
+  var d = new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString(undefined, {weekday:"short", year:"numeric", month:"short", day:"numeric"});
+}
+function ageOn(birthISO, onISO){
+  if(!birthISO) return null;
+  var b = birthISO.split("-"), o = onISO.split("-");
+  var age = (+o[0]) - (+b[0]);
+  if(+o[1] < +b[1] || (+o[1] === +b[1] && +o[2] < +b[2])) age--;
+  return age;
+}
+function isYouth(f, onISO){
+  var a = ageOn(f.birthdate, onISO || todayISO());
+  return a !== null && a < 18;
+}
+function romanize(n){
+  var map = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+  var out = "";
+  for(var i=0;i<map.length;i++){ while(n>=map[i][0]){ out+=map[i][1]; n-=map[i][0]; } }
+  return out;
+}
+function asYear(iso){
+  var p = iso.split("-");
+  var y = +p[0], m = +p[1];
+  return romanize(m >= 5 ? y - 1965 : y - 1966);
+}
+
+/* ---------- generic ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function session(dateISO, create){
+  if(!state.sessions[dateISO] && create) state.sessions[dateISO] = { present:[], guests:[] };
+  return state.sessions[dateISO] || { present:[], guests:[] };
+}
+function activeFighters(){
+  return state.fighters.filter(function(f){ return f.status !== "retired"; });
+}
+function byName(a,b){ return a.sca.localeCompare(b.sca); }
+
+/* ---------- header ---------- */
+function renderHeader(){
+  $("asDate").textContent = prettyDate(musterDate) + "  ·  Anno Societatis " + asYear(musterDate);
+}
+
+/* ---------- MUSTER ---------- */
+function renderMuster(){
+  renderHeader();
+  $("musterDate").value = musterDate;
+  var s = session(musterDate, false);
+  var list = activeFighters().slice().sort(byName);
+  var html = "";
+  list.forEach(function(f){
+    var present = s.present.indexOf(f.id) >= 0;
+    var youth = isYouth(f, musterDate);
+    var badges = "";
+    if(youth) badges += '<span class="badge youth">YOUTH</span>';
+    if(f.training.mod) badges += '<span class="badge mod">MOD</span>';
+    else if(f.training.auth) badges += '<span class="badge auth">AUTH</span>';
+    html += '<div class="card' + (youth?' youth':'') + (present?' present':'') + '" data-act="toggle" data-id="' + f.id + '">'
+      + '<div class="name">' + esc(f.sca) + '<span class="badges">' + badges + '</span></div>'
+      + (present ? '<div class="answered">has answered the call</div>'
+                 : '<div class="sub">tap to mark present</div>')
+      + '<div class="seal">⚔</div>'
+      + '</div>';
+  });
+  $("musterList").innerHTML = html || '<div class="empty">The roll is empty. Enroll thy first recruit below, and let the muster begin!</div>';
+
+  var ghtml = "";
+  s.guests.forEach(function(g, i){
+    ghtml += '<div class="guestrow"><div class="gname">🧭 ' + esc(g.name) + (g.note ? ' <span class="small">— ' + esc(g.note) + '</span>':'') + '</div>'
+      + '<button class="x" data-act="unguest" data-i="' + i + '">✕</button></div>';
+  });
+  $("guestList").innerHTML = ghtml || '<div class="small" style="text-align:center;margin-bottom:6px">No travelers this night.</div>';
+
+  var counts = countsFor(musterDate);
+  $("tally").innerHTML =
+    'Present <b>' + counts.total + '</b> · Adults <b>' + counts.adults + '</b> · Youth <b>' + counts.youth +
+    '</b> · Guests <b>' + counts.guests + '</b> · MOD <b>' + counts.mod + '</b>';
+}
+function countsFor(dateISO){
+  var s = session(dateISO, false);
+  var youth = 0, adults = 0, mod = 0;
+  s.present.forEach(function(id){
+    var f = state.fighters.find(function(x){ return x.id === id; });
+    if(!f) return;
+    if(isYouth(f, dateISO)) youth++; else adults++;
+    if(f.training.mod) mod++;
+  });
+  return { youth:youth, adults:adults, guests:s.guests.length, mod:mod, total: youth + adults + s.guests.length };
+}
+function togglePresent(id){
+  var s = session(musterDate, true);
+  var i = s.present.indexOf(id);
+  if(i >= 0){ s.present.splice(i,1); }
+  else{
+    s.present.push(id);
+    var f = state.fighters.find(function(x){ return x.id === id; });
+    if(f) toast("⚔ " + f.sca + " has answered the call!");
+  }
+  cleanSession(musterDate);
+  save(true);
+  renderMuster();
+}
+function cleanSession(dateISO){
+  var s = state.sessions[dateISO];
+  if(s && s.present.length === 0 && s.guests.length === 0) delete state.sessions[dateISO];
+}
+function addGuest(){
+  var name = prompt("A traveler arrives! What name do they give?");
+  if(!name || !name.trim()) return;
+  var note = prompt("Any note for the chronicle? (optional)") || "";
+  session(musterDate, true).guests.push({ name: name.trim(), note: note.trim() });
+  save(true);
+  renderMuster();
+  toast("🧭 " + name.trim() + " is welcomed to the hall.");
+}
+function removeGuest(i){
+  var s = session(musterDate, false);
+  if(!s.guests[i]) return;
+  if(!confirm("Strike " + s.guests[i].name + " from this night's roll?")) return;
+  s.guests.splice(i,1);
+  cleanSession(musterDate);
+  save(true);
+  renderMuster();
+}
+
+/* ---------- ROSTER ---------- */
+function renderRoster(){
+  var q = $("searchRoster").value.trim().toLowerCase();
+  var list = state.fighters.slice().sort(byName);
+  var html = "", active = 0;
+  list.forEach(function(f){
+    if(f.status !== "retired") active++;
+    var hay = (f.sca + " " + (f.modern||"")).toLowerCase();
+    if(q && hay.indexOf(q) < 0) return;
+    var youth = isYouth(f);
+    var done = TRAINING.filter(function(t){ return f.training[t.k]; }).length;
+    var badges = "";
+    if(youth) badges += '<span class="badge youth">YOUTH</span>';
+    if(f.training.mod) badges += '<span class="badge mod">MOD</span>';
+    else if(f.training.auth) badges += '<span class="badge auth">AUTH</span>';
+    html += '<div class="card' + (youth?' youth':'') + '" style="padding-right:14px" data-act="profile" data-id="' + f.id + '">'
+      + '<div class="name">' + esc(f.sca) + '<span class="badges">' + badges + '</span>'
+      + (f.status === "retired" ? ' <span class="small">(retired)</span>' : '') + '</div>'
+      + '<div class="sub">' + (f.modern ? esc(f.modern) + " · " : "") + 'deeds: ' + done + ' of ' + TRAINING.length + '</div>'
+      + '</div>';
+  });
+  $("rosterList").innerHTML = html || '<div class="empty">No souls found in the rolls.</div>';
+  $("rosterFoot").textContent = active + " active fighter" + (active === 1 ? "" : "s") + " in the company";
+}
+
+/* ---------- FIGHTER SHEET ---------- */
+function openFighter(id){
+  editingId = id || null;
+  var f = id ? state.fighters.find(function(x){ return x.id === id; }) : null;
+  $("fTitle").textContent = f ? f.sca : "Enroll a Recruit";
+  $("fSubtitle").textContent = f ? "Amend the record of this fighter." : "A new soul joins the company. Inscribe their name.";
+  $("fSca").value = f ? f.sca : "";
+  $("fModern").value = f ? (f.modern || "") : "";
+  $("fBirth").value = f ? (f.birthdate || "") : "";
+  $("fNotes").value = f ? (f.notes || "") : "";
+  $("fRetire").style.display = f ? "block" : "none";
+  $("fRetire").textContent = (f && f.status === "retired") ? "🎺 Return to the Lists" : "🕯 Retire from the Lists";
+  $("fRetireHint").textContent = f ? "Retiring hides them from the muster but keeps every record." : "";
+  renderDeeds(f);
+  updateAgeLine();
+  $("fighterOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeFighter(){
+  $("fighterOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+  editingId = null;
+}
+function renderDeeds(f){
+  var t = f ? f.training : {};
+  var html = "";
+  TRAINING.forEach(function(item){
+    var d = t[item.k] || null;
+    html += '<div class="deed' + (d?' done':'') + '" data-deed="' + item.k + '">'
+      + '<div class="box">' + (d ? "✓" : "") + '</div>'
+      + '<div class="dl">' + item.label
+      + (d ? '<div class="dd">completed ' + prettyDate(d) + '</div>' : '<div class="dd">not yet achieved</div>')
+      + '</div>'
+      + (d ? '<input type="date" value="' + d + '" data-deeddate="' + item.k + '">' : '')
+      + '</div>';
+  });
+  $("fDeeds").innerHTML = html;
+}
+var pendingDeeds = null; // training edits before save (only for existing fighters we edit live)
+function currentDeeds(){
+  if(editingId){
+    var f = state.fighters.find(function(x){ return x.id === editingId; });
+    return f.training;
+  }
+  if(!pendingDeeds) pendingDeeds = {};
+  return pendingDeeds;
+}
+function toggleDeed(k){
+  var t = currentDeeds();
+  if(t[k]) { if(!confirm("Unmark this deed? Its date will be forgotten.")) return; t[k] = null; }
+  else t[k] = todayISO();
+  if(editingId) save(true);
+  renderDeeds(editingId ? state.fighters.find(function(x){ return x.id === editingId; }) : {training:t});
+}
+function setDeedDate(k, val){
+  if(!val) return;
+  var t = currentDeeds();
+  t[k] = val;
+  if(editingId) save(true);
+  renderDeeds(editingId ? state.fighters.find(function(x){ return x.id === editingId; }) : {training:t});
+}
+function updateAgeLine(){
+  var b = $("fBirth").value;
+  if(!b){ $("fAgeLine").textContent = ""; return; }
+  var a = ageOn(b, todayISO());
+  if(a === null || a < 0 || a > 120){ $("fAgeLine").textContent = "⚠ That birthdate seems amiss."; return; }
+  if(a < 18){
+    var p = b.split("-");
+    var adultYear = (+p[0]) + 18;
+    $("fAgeLine").textContent = "🌱 Age " + a + " — a Youth of the company. Becomes an adult on " + prettyDate(adultYear + "-" + p[1] + "-" + p[2]) + ".";
+  } else {
+    $("fAgeLine").textContent = "Age " + a + " — an Adult of the company.";
+  }
+}
+function saveFighter(){
+  var sca = $("fSca").value.trim();
+  if(!sca){ toast("⚠ A fighter must have a name for the lists."); return; }
+  var birth = $("fBirth").value || null;
+  if(birth){
+    var a = ageOn(birth, todayISO());
+    if(a === null || a < 0 || a > 120){ toast("⚠ That birthdate seems amiss."); return; }
+  }
+  var dup = state.fighters.find(function(x){ return x.sca.toLowerCase() === sca.toLowerCase() && x.id !== editingId; });
+  if(dup && !confirm("Another " + dup.sca + " already stands in the rolls. Inscribe anyway?")) return;
+
+  if(editingId){
+    var f = state.fighters.find(function(x){ return x.id === editingId; });
+    f.sca = sca; f.modern = $("fModern").value.trim();
+    f.birthdate = birth; f.notes = $("fNotes").value.trim();
+  } else {
+    var training = {};
+    TRAINING.forEach(function(t){ training[t.k] = (pendingDeeds && pendingDeeds[t.k]) || null; });
+    state.fighters.push({
+      id: uid(), sca: sca, modern: $("fModern").value.trim(),
+      birthdate: birth, notes: $("fNotes").value.trim(),
+      status: "active", training: training, enrolled: todayISO()
+    });
+    toast("✒ " + sca + " is inscribed in the rolls!");
+  }
+  pendingDeeds = null;
+  save(true);
+  closeFighter();
+  renderMuster(); renderRoster();
+}
+function toggleRetire(){
+  var f = state.fighters.find(function(x){ return x.id === editingId; });
+  if(!f) return;
+  if(f.status === "retired"){
+    f.status = "active";
+    toast("🎺 " + f.sca + " returns to the lists!");
+  } else {
+    if(!confirm("Retire " + f.sca + " from the lists? Their records remain in the chronicle.")) return;
+    f.status = "retired";
+    toast("🕯 " + f.sca + " retires with honor.");
+  }
+  save(true);
+  closeFighter();
+  renderMuster(); renderRoster();
+}
+
+/* ---------- CHRONICLE ---------- */
+function renderChronicle(){
+  var dates = Object.keys(state.sessions).sort().reverse();
+  var html = "";
+  dates.forEach(function(d){
+    var c = countsFor(d);
+    html += '<div class="card chron" style="padding-right:14px" data-act="chron" data-date="' + d + '">'
+      + '<div><div class="name" style="font-size:17px">' + prettyDate(d) + '</div>'
+      + '<div class="sub">A.S. ' + asYear(d) + '</div></div>'
+      + '<div class="cnt">' + c.total + ' present<br>' + c.youth + ' youth · ' + c.mod + ' MOD</div>'
+      + '</div>';
+  });
+  $("chronList").innerHTML = html || '<div class="empty">The chronicle awaits its first fight night.</div>';
+}
+
+/* ---------- SYNC ---------- */
+function exportPayload(){
+  return {
+    app: "fight-night-attendance",
+    version: 1,
+    sentAt: new Date().toISOString(),
+    training: TRAINING,
+    fighters: state.fighters,
+    sessions: state.sessions
+  };
+}
+function updateSyncBits(){
+  $("dirtyDot").classList.toggle("show", !!state.dirty);
+  var el = $("syncState");
+  if(!state.syncUrl){
+    el.textContent = "The courier knows no route yet — paste the Web App URL below (see SETUP guide).";
+    el.className = "syncstate dirty";
+  } else if(state.dirty){
+    el.textContent = navigator.onLine
+      ? "Unsent records await. Dispatch the courier!"
+      : "Unsent records await. The courier will ride when signal returns.";
+    el.className = "syncstate dirty";
+  } else {
+    el.textContent = "All records delivered. The ledger is content.";
+    el.className = "syncstate";
+  }
+  $("lastSyncLine").textContent = state.lastSync
+    ? "Last successful dispatch: " + new Date(state.lastSync).toLocaleString()
+    : "The courier has never yet ridden.";
+}
+var syncing = false;
+function dispatchCourier(silent){
+  if(syncing) return;
+  if(!state.syncUrl){ if(!silent) toast("⚠ No route set. Paste the Web App URL below."); return; }
+  if(!navigator.onLine){ if(!silent) toast("🌫 No signal — the courier cannot ride. Records are safe on this device."); return; }
+  syncing = true;
+  if(!silent) toast("🐎 The courier rides…");
+  fetch(state.syncUrl, { method: "POST", body: JSON.stringify(exportPayload()) })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      syncing = false;
+      if(res && res.ok){
+        state.dirty = false;
+        state.lastSync = new Date().toISOString();
+        save(false);
+        toast("📜 The ledger is updated! (" + (res.fighters||0) + " fighters, " + (res.sessions||0) + " musters)");
+      } else {
+        toast("⚠ The ledger refused the records: " + ((res && res.error) || "unknown error"));
+      }
+    })
+    .catch(function(){
+      syncing = false;
+      if(!silent) toast("⚠ The courier was waylaid. Records remain safe on this device — try again later.");
+      updateSyncBits();
+    });
+}
+function recallFromLedger(){
+  if(!state.syncUrl){ toast("⚠ No route set. Paste the Web App URL below."); return; }
+  if(!navigator.onLine){ toast("🌫 No signal — cannot reach the ledger."); return; }
+  if(!confirm("Recall records from the Great Ledger? This REPLACES everything on this device with the last dispatched copy.")) return;
+  toast("🐎 Riding to fetch the records…");
+  fetch(state.syncUrl)
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if(res && res.data && res.data.fighters){
+        state.fighters = res.data.fighters;
+        state.sessions = res.data.sessions || {};
+        state.dirty = false;
+        save(false);
+        renderAll();
+        toast("📥 Records restored from the ledger!");
+      } else {
+        toast("⚠ The ledger holds no backup yet. Dispatch the courier first.");
+      }
+    })
+    .catch(function(){ toast("⚠ Could not reach the ledger."); });
+}
+function exportBackup(){
+  var blob = new Blob([JSON.stringify(exportPayload(), null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "fight-night-backup-" + todayISO() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("🗝 Backup scroll prepared.");
+}
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var d = JSON.parse(reader.result);
+      if(!d.fighters) throw new Error("bad file");
+      if(!confirm("Import this scroll? It REPLACES everything on this device (" + d.fighters.length + " fighters).")) return;
+      state.fighters = d.fighters;
+      state.sessions = d.sessions || {};
+      save(true);
+      renderAll();
+      toast("📖 The scroll is restored.");
+    }catch(e){ toast("⚠ That scroll cannot be read."); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- navigation & events ---------- */
+function showView(name){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  $("view-" + name).classList.add("active");
+  document.querySelectorAll("nav.tabs button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-view") === name);
+  });
+  if(name === "muster") renderMuster();
+  if(name === "roster") renderRoster();
+  if(name === "chronicle") renderChronicle();
+  if(name === "scriptorium") updateSyncBits();
+  window.scrollTo(0,0);
+}
+function renderAll(){ renderMuster(); renderRoster(); renderChronicle(); updateSyncBits(); }
+
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+$("musterList").addEventListener("click", function(e){
+  var card = e.target.closest("[data-act=toggle]");
+  if(card) togglePresent(card.getAttribute("data-id"));
+});
+$("guestList").addEventListener("click", function(e){
+  var x = e.target.closest("[data-act=unguest]");
+  if(x) removeGuest(+x.getAttribute("data-i"));
+});
+$("rosterList").addEventListener("click", function(e){
+  var card = e.target.closest("[data-act=profile]");
+  if(card) openFighter(card.getAttribute("data-id"));
+});
+$("chronList").addEventListener("click", function(e){
+  var card = e.target.closest("[data-act=chron]");
+  if(card){ musterDate = card.getAttribute("data-date"); showView("muster"); }
+});
+$("musterDate").addEventListener("change", function(){ if(this.value){ musterDate = this.value; renderMuster(); } });
+$("datePrev").addEventListener("click", function(){ musterDate = shiftDate(musterDate, -1); renderMuster(); });
+$("dateNext").addEventListener("click", function(){ musterDate = shiftDate(musterDate, +1); renderMuster(); });
+$("btnGuest").addEventListener("click", addGuest);
+$("btnRecruit").addEventListener("click", function(){ pendingDeeds = null; openFighter(null); });
+$("btnRecruitFromMuster").addEventListener("click", function(){ pendingDeeds = null; openFighter(null); });
+$("searchRoster").addEventListener("input", renderRoster);
+$("fClose").addEventListener("click", function(){ pendingDeeds = null; closeFighter(); });
+$("fSave").addEventListener("click", saveFighter);
+$("fRetire").addEventListener("click", toggleRetire);
+$("fBirth").addEventListener("change", updateAgeLine);
+$("fDeeds").addEventListener("click", function(e){
+  if(e.target.matches("input[type=date]")) return;
+  var deed = e.target.closest("[data-deed]");
+  if(deed) toggleDeed(deed.getAttribute("data-deed"));
+});
+$("fDeeds").addEventListener("change", function(e){
+  if(e.target.matches("input[data-deeddate]")) setDeedDate(e.target.getAttribute("data-deeddate"), e.target.value);
+});
+$("syncUrl").addEventListener("change", function(){
+  state.syncUrl = this.value.trim();
+  save(false);
+  toast(state.syncUrl ? "🗺 The courier has learned the route." : "Route cleared.");
+});
+$("btnSync").addEventListener("click", function(){ dispatchCourier(false); });
+$("btnRestore").addEventListener("click", recallFromLedger);
+$("btnExport").addEventListener("click", exportBackup);
+$("btnImport").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){ if(this.files[0]) importBackup(this.files[0]); this.value = ""; });
+
+/* auto-sync when signal returns or app opens */
+window.addEventListener("online", function(){ if(state.dirty && state.syncUrl) dispatchCourier(true); });
+var hiddenAt = null;
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  var t = todayISO();
+  // Jump to today's roll if it's a new day and either nothing was entered on the
+  // viewed date, or the app has been asleep for hours (prevents accidentally
+  // editing last week's muster when iOS kept the app in memory).
+  var longSleep = hiddenAt && (Date.now() - hiddenAt) > 4*60*60*1000;
+  if(t !== musterDate && (!state.sessions[musterDate] || longSleep)) musterDate = t;
+  renderMuster();
+  if(state.dirty && state.syncUrl && navigator.onLine) dispatchCourier(true);
+});
+
+/* service worker */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+
+/* boot */
+$("syncUrl").value = state.syncUrl || "";
+renderAll();
+if(state.dirty && state.syncUrl && navigator.onLine) dispatchCourier(true);
+</script>
+</body>
+</html>
